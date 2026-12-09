@@ -1,16 +1,20 @@
 import { ActivityIndicator, Pressable, Text, View, FlatList, StyleSheet, TextInput } from 'react-native';
 import { useState } from 'react';
-import { useRouter } from 'expo-router'; // Осыны қостық
+import { useRouter } from 'expo-router';
 import { useEvents } from '../../src/hooks/useEvents';
 import { useSavedIds } from '../../src/hooks/useSavedIds';
-import EventRow from '../../src/components/EventRow';
+import { EventRow } from '../../src/components/EventRow'; // <-- Осы жер өзгерді
 
 export default function EventsScreen() {
-  const router = useRouter(); // Осыны қостық
+  const router = useRouter();
   const { data, isPending, isError, error, refetch, isRefetching } = useEvents();
   
   const [search, setSearch] = useState('');
   const { savedIds, toggleSaved } = useSavedIds();
+
+  function openEvent(id: number) {
+    router.push(`/events/${id}`);
+  }
 
   if (isPending) {
     return (
@@ -56,9 +60,8 @@ export default function EventsScreen() {
         renderItem={({ item }) => (
           <EventRow
             event={item}
-            // Батырма басқанда оқиға бетіне өту
-            onPress={() => router.push(`/events/${item.id}`)} 
-            onToggleSaved={() => toggleSaved(item.id)}
+            onOpen={openEvent}
+            onToggleSaved={toggleSaved}
             saved={savedIds.includes(item.id)}
           />
         )}

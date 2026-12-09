@@ -1,16 +1,17 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, { FadeIn, FadeOut, LinearTransition, ZoomIn } from 'react-native-reanimated';
 
-type Props = {
+type EventRowProps = {
   event: { id: number; title: string; date: string; place: string };
-  onPress: () => void;
-  onToggleSaved: () => void;
-  saved?: boolean;
+  saved: boolean;
+  onOpen: (id: number) => void;
+  onToggleSaved: (id: number) => void;
 };
 
-export default function EventRow({ event, onPress, onToggleSaved, saved }: Props) {
+// memo: skip the render when every prop is the same as last time.
+export const EventRow = memo(function EventRow({ event, saved, onOpen, onToggleSaved }: EventRowProps) {
   return (
     <Animated.View entering={FadeIn} exiting={FadeOut} layout={LinearTransition}>
       <Swipeable
@@ -19,7 +20,7 @@ export default function EventRow({ event, onPress, onToggleSaved, saved }: Props
         renderRightActions={(_progress, _translation, swipeable) => (
           <Pressable
             onPress={() => {
-              onToggleSaved();
+              onToggleSaved(event.id);
               swipeable.close();
             }}
             style={styles.action}
@@ -29,8 +30,8 @@ export default function EventRow({ event, onPress, onToggleSaved, saved }: Props
         )}
       >
         <Pressable
-          onPress={onPress}
-          onLongPress={onToggleSaved}
+          onPress={() => onOpen(event.id)}
+          onLongPress={() => onToggleSaved(event.id)}
           style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
         >
           <Text style={styles.title}>{event.title}</Text>
@@ -45,7 +46,7 @@ export default function EventRow({ event, onPress, onToggleSaved, saved }: Props
       </Swipeable>
     </Animated.View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   card: { padding: 15, borderBottomWidth: 1, borderColor: '#ccc', minHeight: 44, backgroundColor: 'white' },
